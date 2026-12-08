@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>RSA at African Schools 2026</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#17231d;--mute:#5b6a62;--line:#dbe2dd;--green:#00694a;--soft:#e3f1eb;--gold:#ffb81c;--warn:#fff3d6}
+@media(prefers-color-scheme:dark){:root{--bg:#101713;--card:#18211c;--ink:#e8efea;--mute:#9dada4;--line:#2d3a33;--green:#4cc79b;--soft:#1d3a2f;--warn:#3d3112}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+header{background:#00573d;color:#fff;border-bottom:5px solid var(--gold);padding:18px 16px}
+header>div,main{max-width:1060px;margin:auto}h1{margin:0;font-size:1.5rem}header p{margin:4px 0 0;opacity:.9;font-size:.9rem}
+main{padding:16px}.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+button,select{font:inherit;min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:#00573d;border-color:#00573d;color:#fff;font-weight:600}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+label{font-size:.8rem;color:var(--mute);display:grid;gap:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.tile b{display:block;font-size:1.7rem;line-height:1.2}.tile span{font-size:.82rem;color:var(--mute)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.82rem;color:var(--mute);font-weight:600}th:first-child,td:first-child,.l{text-align:left!important}
+tfoot td{font-weight:700;border-top:2px solid var(--green);border-bottom:0}tr.me td{background:var(--soft);font-weight:600}
+.key{color:var(--green);font-weight:700}.note{font-size:.87rem;color:var(--mute);margin:10px 2px}.warn{background:var(--warn);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:.9rem}
+h2{font-size:1.1rem;margin:20px 0 8px}h2:first-child{margin-top:0}
+@media print{nav,.bar{display:none}header{color:#000;background:none}}
+:root{--s-rsa:#00b894;--s-ken:#257de0;--s-nam:#f47230;--win:#257de0;--drw:#a8b1ac;--los:#ec4647;--bar:#b5c0ba}
+@media(prefers-color-scheme:dark){:root{--s-rsa:#00a888;--s-ken:#338ced;--s-nam:#e76624;--win:#338ced;--drw:#6f7b74;--los:#eb6263;--bar:#56635c}}
+.fl{width:27px;height:18px;vertical-align:-4px;margin-right:7px;border-radius:2px;box-shadow:0 0 0 1px #0002}h1 .fl{width:42px;height:28px;vertical-align:-5px;margin-right:11px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}.chart h3{margin:0 0 10px;font-size:1rem}
+.hb{display:grid;grid-template-columns:minmax(95px,auto) 1fr;gap:5px 12px;align-items:center;font-size:.9rem}.hb .nm{white-space:nowrap}
+.track{display:flex;align-items:center;gap:2px;min-width:0}.seg{height:20px;min-width:2px}.seg.end{border-radius:0 4px 4px 0}.track .v{padding-left:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.87rem;margin-bottom:10px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cols{display:flex;align-items:flex-end;height:170px;border-bottom:1px solid var(--line)}.cols div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.87rem}.cols i{width:24px;max-width:70%;background:var(--win);border-radius:4px 4px 0 0}
+.cx{display:flex;font-size:.82rem;color:var(--mute)}.cx span{flex:1;text-align:center;padding-top:4px}
+.chart svg.race{width:100%;max-width:760px;height:auto;display:block}.race text{fill:var(--mute);font-size:12px}
+@media(max-width:600px){.race text{font-size:20px}.race circle{r:9px}.race polyline{stroke-width:4}}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);padding:5px 10px;border-radius:6px;font-size:.85rem;z-index:9;max-width:240px}
+[data-tip]{cursor:default}@media print{.chart{break-inside:avoid}.seg,.cols i{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="fl-RSA" viewBox="0 0 30 20"><path fill="#e03c31" d="M0 0h30v10H0z"/><path fill="#001489" d="M0 10h30v10H0z"/><path fill="none" stroke="#fff" stroke-width="6.67" d="M0 0 15 10 0 20M15 10h15"/><path fill="#ffb81c" d="M0 0 15 10 0 20z"/><path d="M0 4 9 10 0 16z"/><path fill="none" stroke="#007749" stroke-width="4" d="M0 0 15 10 0 20M15 10h15"/></symbol>
+<symbol id="fl-NAM" viewBox="0 0 30 20"><path fill="#009a44" d="M0 0h30v20H0z"/><path fill="#002f6c" d="M0 0h30L0 20z"/><path stroke="#fff" stroke-width="8" d="M-3 22 33-2"/><path stroke="#c8102e" stroke-width="5.8" d="M-3 22 33-2"/><circle cx="6" cy="5.4" r="3.3" fill="none" stroke="#ffcd00" stroke-dasharray="1 .73"/><circle cx="6" cy="5.4" r="2.1" fill="#ffcd00"/></symbol>
+<symbol id="fl-KEN" viewBox="0 0 30 20"><path fill="#fff" d="M0 0h30v20H0z"/><path d="M0 0h30v6H0z"/><path fill="#b00" d="M0 7h30v6H0z"/><path fill="#060" d="M0 14h30v6H0z"/><path stroke="#fff" stroke-width="1.1" d="M10.5 3.5l9 13M19.5 3.5l-9 13"/><ellipse cx="15" cy="10" rx="3.2" ry="6.5" fill="#b00"/><path d="M12.6 5.7q2 4.3 0 8.6-1.6-4.3 0-8.6zM17.4 5.7q-2 4.3 0 8.6 1.6-4.3 0-8.6z"/><ellipse cx="15" cy="10" rx=".8" ry="2" fill="#fff"/></symbol>
+<symbol id="fl-BOT" viewBox="0 0 30 20"><path fill="#75aadb" d="M0 0h30v20H0z"/><path fill="#fff" d="M0 7.2h30v5.6H0z"/><path d="M0 8h30v4H0z"/></symbol>
+<symbol id="fl-ZAM" viewBox="0 0 30 20"><path fill="#198a00" d="M0 0h30v20H0z"/><path fill="#de2010" d="M19 8h3.7v12H19z"/><path d="M22.7 8h3.6v12h-3.6z"/><path fill="#ef7d00" d="M26.3 8H30v12h-3.7zM18.5 3q3 0 5 1.6l1-1 1 1Q27.500 3 30 3q-1.500 2.500-4.500 3l-1 1.200-1-1.200q-3.500-.5-5-3z"/></symbol>
+<symbol id="fl-ZIM" viewBox="0 0 30 20"><path fill="#319208" d="M0 0h30v20H0z"/><path fill="#ffd200" d="M0 2.860h30v14.280H0z"/><path fill="#de2010" d="M0 5.710h30v8.580H0z"/><path d="M0 8.570h30v2.860H0z"/><path fill="#fff" stroke="#000" stroke-width=".7" d="M-1-.8 14 10-1 20.800z"/><path fill="#de2010" d="M5 5.500l1 3.100h3.300L6.600 10.500l1 3.200L5 11.800l-2.600 1.900 1-3.200L.7 8.600H4z"/><path fill="#ffd200" d="M4 8l1.200-.8.5 1.800 1 3H3.800l.6-2z"/></symbol>
+<symbol id="fl-UGA" viewBox="0 0 30 20"><path d="M0 0h30v20H0z"/><path fill="#fcdc04" d="M0 3.330h30v3.340H0zM0 13.330h30v3.340H0z"/><path fill="#d90000" d="M0 6.670h30V10H0zM0 16.670h30V20H0z"/><circle cx="15" cy="10" r="4" fill="#fff"/><path fill="none" stroke="#555" stroke-width=".8" d="M14 7.200q1.500.6.6 2.400l-.3 1.200 1 2.300"/><ellipse cx="15.300" cy="10.300" rx="1.700" ry="1" fill="#777"/><circle cx="13.900" cy="7.200" r=".7" fill="#d90000"/></symbol>
+<symbol id="fl-ANG" viewBox="0 0 30 20"><path fill="#cc092f" d="M0 0h30v10H0z"/><path d="M0 10h30v10H0z"/><path fill="none" stroke="#ffcb00" stroke-width="1.400" d="M15.500 5.200a5 5 0 0 1 1.500 9.500M11.500 12.500l6 3.500"/><path fill="#ffcb00" d="M14 7l.7 2H17l-1.800 1.300.7 2.100L14 11.100l-1.900 1.300.7-2.100L11 9h2.300z"/></symbol>
+<symbol id="fl-MOZ" viewBox="0 0 30 20"><path fill="#fff" d="M0 0h30v20H0z"/><path fill="#007168" d="M0 0h30v6.200H0z"/><path d="M0 7h30v6H0z"/><path fill="#fce100" d="M0 13.800h30V20H0z"/><path fill="#d21034" d="M0 0 13 10 0 20z"/><path fill="#fce100" d="M4.500 5.800l1 3h3.200L6.100 10.700l1 3-2.600-1.900-2.600 1.900 1-3L.3 8.800h3.200z"/><path stroke="#000" d="M3 11.500l3.200-2.600"/></symbol>
+<symbol id="fl-SEN" viewBox="0 0 30 20"><path fill="#00853f" d="M0 0h10v20H0z"/><path fill="#fdef42" d="M10 0h10v20H10z"/><path fill="#e31b23" d="M20 0h10v20H20z"/><path fill="#00853f" d="M15 6.200l.9 2.700h2.900l-2.300 1.700.9 2.700-2.400-1.700-2.400 1.700.9-2.700-2.300-1.700h2.900z"/></symbol>
+</defs></svg><div id="tip" hidden></div>
+<header><div><h1 id="title"></h1><p id="sub"></p></div></header>
+<main><div id="warn"></div><nav id="nav"></nav><div class="bar" id="bar"></div><div id="view"></div></main>
+<script>
+const DATA=/*DATA*/null;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=s=>{s=String(s).trim().replace(',','.');const h=s.includes('½');return (parseFloat(s.replace('½',''))||0)+(h?.5:0)};
+const pts=n=>n%1?(Math.floor(n)||'')+'½':''+n;
+const groups=DATA.groups.map(g=>({...g,games:g.games||[],ranking:g.ranking||[]}));
+const NAMES={RSA:'South Africa',NAM:'Namibia',KEN:'Kenya',BOT:'Botswana',UGA:'Uganda',ZAM:'Zambia',ZIM:'Zimbabwe',ANG:'Angola',MOZ:'Mozambique',SEN:'Senegal'};
+// One entry per player per round. k: W D L (played), F (forfeit win), X (forfeit loss), B (bye), N (not paired), P (not finished)
+const E=[];
+for(const g of groups)for(const m of g.games){
+  const solo=/^(bye|not paired)$/i.test(m.bn),base={g:g.name,r:m.r};
+  if(solo){E.push({...base,n:m.wn,f:m.wf,o:m.bn,of:'',k:/bye/i.test(m.bn)?(m.res?'B':'P'):'N',p:num(m.res)});continue}
+  const s=m.res.split(/\s-\s/);let a=['P',0],b=['P',0];
+  if(m.res&&s.length===2){
+    const one=(x,y)=>x==='+'?['F',1]:x==='-'?['X',0]:(v=>[v===1?'W':v===.5?'D':'L',v])(num(x));
+    a=one(s[0],s[1]);b=one(s[1],s[0]);
+  }
+  E.push({...base,n:m.wn,f:m.wf,o:m.bn,of:m.bf,c:'White',k:a[0],p:a[1]},{...base,n:m.bn,f:m.bf,o:m.wn,of:m.wf,c:'Black',k:b[0],p:b[1]});
+}
+const tally=l=>{const t={W:0,D:0,L:0,F:0,X:0,B:0,N:0,P:0,pts:0,own:0};for(const e of l){t[e.k]++;t.pts+=e.p;if(e.f===e.of)t.own++}t.played=t.W+t.D+t.L;t.extra=t.F+t.B;t.pct=t.played?Math.round(t.W/t.played*100)+'%':'–';return t};
+const maxR=Math.max(1,...E.map(e=>e.r)),total=Math.max(...groups.map(g=>g.total));
+const key=e=>e.n+'|'+e.f;
+// Compare with the official ranking lists
+let checked=0,bad=[];
+for(const g of groups)for(const p of g.ranking){checked++;const mine=E.filter(e=>e.g===g.name&&e.r<=g.rankRound&&e.n===p.n&&e.f===p.f).reduce((s,e)=>s+e.p,0);if(mine!==num(p.p))bad.push(`${p.n} (${g.name}): site ${p.p}, app ${pts(mine)}`)}
+window.CHECK={checked,bad};
+const done=(g,r)=>{const l=E.filter(e=>e.g===g&&e.r===r);return l.length>0&&!l.some(e=>e.k==='P')};
+const isFinal=groups.every(g=>{for(let r=1;r<=g.total;r++)if(!done(g.name,r))return false;return true});
+const feds=[...new Set([...E.map(e=>e.f),...groups.flatMap(g=>g.ranking.map(p=>p.f))])].filter(Boolean).sort();
+const started=[...Array(maxR)].map((_,i)=>i+1).filter(r=>E.some(e=>e.r===r&&'WDLFX'.includes(e.k)));
+const S={tab:'Round',fed:'RSA',round:started.at(-1)||1,grp:'',metric:'Wins',sort:'Top 3 players'};
+const table=(head,rows,foot)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody>${foot?`<tfoot>${foot}</tfoot>`:''}</table></div>`;
+const tr=(c,cls='')=>`<tr class="${cls}">${c.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+const sel=(k,label,opts)=>`<label>${label}<select data-k="${k}">${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}" ${String(S[k])===String(v)?'selected':''}>${esc(t)}</option>`}).join('')}</select></label>`;
+const fedSel=()=>sel('fed','Country',feds.map(f=>[f,(NAMES[f]||f)+' ('+f+')']));
+const grpSel=()=>sel('grp','Age group',[['','All age groups'],...groups.map(g=>g.name)]);
+const tiles=a=>`<div class="tiles">${a.map(([n,l])=>`<div class="tile"><b>${n}</b><span>${l}</span></div>`).join('')}</div>`;
+const flag=f=>document.getElementById('fl-'+f)?`<svg class="fl" viewBox="0 0 30 20" aria-hidden="true"><use href="#fl-${f}"/></svg>`:'';
+const country=f=>flag(f)+esc(NAMES[f]||f);
+const chart=(title,body)=>`<section class="chart"><h3>${title}</h3>${body}</section>`;
+const wdlChart=(rows,title)=>{const R=rows.filter(([,t])=>t.played);if(!R.length)return'';const max=Math.max(...R.map(([,t])=>t.played));
+  return chart(title,`<div class="lg"><span><i style="background:var(--win)"></i>Won</span><span><i style="background:var(--drw)"></i>Draw</span><span><i style="background:var(--los)"></i>Lost</span></div><div class="hb">`+R.map(([n,t])=>{const s=[['W','win','won'],['D','drw','drawn'],['L','los','lost']].filter(x=>t[x[0]]);
+    return`<span class="nm">${n}</span><div class="track">${s.map(([k,c,w],i)=>`<div class="seg ${i===s.length-1?'end':''}" style="width:${t[k]/max*70}%;background:var(--${c})" data-tip="${n}: ${t[k]} ${w} of ${t.played}"></div>`).join('')}<span class="v">${t.W} won</span></div>`}).join('')+'</div>')};
+const colChart=(vals,title,unit)=>{const max=Math.max(1,...vals.map(v=>v||0));return chart(title,`<div class="cols">${vals.map((v,i)=>v===null?'<div></div>':`<div data-tip="Round ${i+1}: ${pts(v)} ${unit}"><span>${pts(v)}</span><i style="height:${v/max*82}%"></i></div>`).join('')}</div><div class="cx">${vals.map((_,i)=>`<span>R${i+1}</span>`).join('')}</div>`)};
+const countryChart=(st,val,title)=>{const max=Math.max(1,...st.map(val));return chart(title,'<div class="hb">'+st.map(x=>`<span class="nm">${country(x.f)}</span><div class="track"><div class="seg end" style="width:${val(x)/max*82}%;background:var(${x.f===S.fed?'--green':'--bar'})" data-tip="${esc(NAMES[x.f]||x.f)}: ${pts(val(x))} points"></div><span class="v">${x.f===S.fed?'<b>'+pts(val(x))+'</b>':pts(val(x))}</span></div>`).join('')+'</div>')};
+function raceChart(){
+  const gs=groups.filter(g=>!S.grp||g.name===S.grp),n=S.sort==='Top 5 players'?'top5':'top3';let last=0;
+  while(last<total&&gs.every(g=>last>=g.total||done(g.name,last+1)))last++;
+  if(!last)return'';
+  const who=[['RSA','--s-rsa'],['KEN','--s-ken'],['NAM','--s-nam']],series=who.map(([f,c])=>({f,c,v:[0]}));
+  for(let r=1;r<=last;r++){const st=standings(S.grp,r);series.forEach(s=>s.v.push(st.find(x=>x.f===s.f)?.[n]??0))}
+  const W=700,H=270,L=38,B=28,T=10,Rt=14,xm=Math.max(3,last),top=Math.max(1,...series.flatMap(s=>s.v)),step=[1,2,5,10,20,50,100].find(s=>top/s<=5)||200,ym=Math.ceil(top/step)*step;
+  const x=r=>L+(W-L-Rt)*r/xm,y=v=>T+(H-T-B)*(1-v/ym);let g='';
+  for(let v=0;v<=ym;v+=step)g+=`<line x1="${L}" x2="${W-Rt}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  for(let r=0;r<=xm;r++)g+=`<text x="${x(r)}" y="${H-8}" text-anchor="${r===xm?'end':'middle'}">${r?'R'+r:'Start'}</text>`;
+  for(const s of series)g+=`<polyline fill="none" stroke="var(${s.c})" stroke-width="2" stroke-linejoin="round" points="${s.v.map((v,r)=>x(r)+','+y(v)).join(' ')}"/>`;
+  for(const s of series)g+=s.v.map((v,r)=>r?`<circle cx="${x(r)}" cy="${y(v)}" r="5" fill="var(${s.c})" stroke="var(--card)" stroke-width="2"/>`:'').join('');
+  for(let r=1;r<=last;r++)g+=`<rect x="${x(r)-(x(1)-x(0))/2}" y="0" width="${x(1)-x(0)}" height="${H}" fill="transparent" data-tip="After round ${r}: ${series.map(s=>(NAMES[s.f]||s.f)+' '+pts(s.v[r])).join(', ')}"/>`;
+  return chart('The race: RSA, Kenya and Namibia',`<div class="lg">${series.map(s=>`<span><i style="background:var(${s.c})"></i>${country(s.f)} <b>${pts(s.v[last])}</b></span>`).join('')}</div><svg class="race" viewBox="0 0 ${W} ${H}" role="img" aria-label="Points after each completed round. ${series.map(s=>(NAMES[s.f]||s.f)+': '+s.v.slice(1).map(pts).join(', ')).join('. ')}">${g}</svg><p class="note" style="margin-bottom:0">Running ${n==='top5'?'top 5':'top 3'} points after each fully completed round.</p>`)}
+document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]'),p=$('tip');p.hidden=!t;if(t){p.textContent=t.dataset.tip;p.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-p.offsetWidth-8))+'px';p.style.top=Math.max(4,e.clientY-p.offsetHeight-10)+'px'}});
+function roundTally(){return groups.map(g=>[g.name,tally(E.filter(e=>e.g===g.name&&e.r===+S.round&&e.f===S.fed))])}
+function standings(grp,upto=99){
+  const gs=groups.filter(g=>!grp||g.name===grp);
+  const out=feds.map(f=>{const l=E.filter(e=>e.f===f&&e.r<=upto&&(!grp||e.g===grp));const t=tally(l),by={};let top3=0,top5=0,players=0;const medal=[0,0,0];
+    for(const g of gs){const m={};g.ranking.filter(p=>p.f===f).forEach(p=>m[key(p)]=0);l.filter(e=>e.g===g.name).forEach(e=>m[key(e)]=(m[key(e)]||0)+e.p);
+      const s=Object.values(m).sort((a,b)=>b-a),add=n=>s.slice(0,n).reduce((a,b)=>a+b,0);
+      players+=s.length;top3+=add(3);top5+=add(5);by[g.name]=s.length?add(S.sort==='Top 5 players'?5:3):null;
+      g.ranking.slice(0,3).forEach((p,i)=>{if(p.f===f)medal[i]++})}
+    return{f,t,top3,top5,players,medal,by}}).filter(x=>x.players);
+  const main=x=>S.sort==='Top 5 players'?x.top5:x.top3;
+  const cmp=(a,b)=>main(b)-main(a)||b.medal[0]-a.medal[0]||b.medal[1]-a.medal[1]||b.medal[2]-a.medal[2];
+  out.sort(cmp);out.forEach((x,i)=>x.rank=i&&cmp(out[i-1],x)===0?out[i-1].rank:i+1);return out}
+const V={
+Round(){
+  $('bar').innerHTML=fedSel()+sel('round','Round',[...Array(maxR)].map((_,i)=>[i+1,'Round '+(i+1)]))+'<button id="copy">Copy WhatsApp summary</button>';
+  const rows=roundTally(),all=tally(E.filter(e=>e.r===+S.round&&e.f===S.fed));
+  const cells=(n,t)=>[n,t.played,`<span class="key">${t.W}</span>`,t.D,t.L,t.extra||'–',pts(t.pts),t.pct,t.P||'–'];
+  const list=E.filter(e=>e.r===+S.round&&e.f===S.fed);
+  const word={W:'Won',D:'Draw',L:'Lost',F:'Won by forfeit',X:'Lost by forfeit',B:'Bye',N:'Not paired',P:'Waiting'};
+  $('view').innerHTML=tiles([[all.W,'Wins'],[all.D,'Draws'],[all.L,'Losses'],[pts(all.pts),'Points'],[all.P,'Waiting for result']])
+   +wdlChart(rows,'Round '+S.round+' results by age group')
+   +table(['Age group','Played','Wins','Draws','Losses','Bye / forfeit win','Points','Win %','Waiting'],rows.map(([n,t])=>tr(cells(n,t))),tr(cells('All age groups',all)))
+   +`<p class="note">Byes and forfeit wins add points but are not counted as wins.${all.own?` ${all.own/2} game(s) this round are ${S.fed} vs ${S.fed}, so each finished one adds a point for ${S.fed} whoever wins.`:''}</p>`
+   +(DATA.web?'':'<h2>Games this round</h2>'+table(['Age group','<span class="l">Player</span>','Colour','Result','<span class="l">Opponent</span>','Country'],list.map(e=>tr([e.g,esc(e.n),e.c||'–',word[e.k],e.of?esc(e.o):'–',e.of?flag(e.of)+esc(e.of):'–']))));
+  $('copy').onclick=async()=>{
+    const p=isFinal?'Final':'Current',st=standings(''),me=st.find(x=>x.f===S.fed);
+    const txt=[`♟ *${NAMES[S.fed]||S.fed} – African Schools 2026*`,`*Round ${S.round}*`,'',...rows.filter(([,t])=>t.played||t.P||t.extra).map(([n,t])=>`${n}: ${t.W}W ${t.D}D ${t.L}L${t.P?` (${t.P} waiting)`:''}`),'',`*All: ${all.W} wins, ${all.D} draws, ${all.L} losses, ${pts(all.pts)} points*`,me?`${p} country position: ${me.rank} of ${st.length} (${S.sort==='Top 5 players'?'top 5 per age group':'top 3 per age group'})`:''].join('\n');
+    const ta=document.createElement('textarea');ta.value=txt;document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();$('copy').textContent=ok?'Copied':'Could not copy'}
+},
+Progress(){
+  $('bar').innerHTML=fedSel()+sel('metric','Show',['Wins','Points']);
+  const R=[...Array(total)].map((_,i)=>i+1),val=l=>{const t=tally(l);if(!l.some(e=>e.k!=='P'))return'–';return(S.metric==='Wins'?t.W:pts(t.pts))+(t.P?'*':'')};
+  const row=(n,l)=>[n,...R.map(r=>val(l.filter(e=>e.r===r))),`<span class="key">${val(l).replace?.('*','')??val(l)}</span>`];
+  const mine=E.filter(e=>e.f===S.fed);
+  const cv=R.map(r=>{const l=mine.filter(e=>e.r===r);if(!l.some(e=>e.k!=='P'&&e.k!=='N'))return null;const t=tally(l);return S.metric==='Wins'?t.W:t.pts});
+  $('view').innerHTML=colChart(cv,(NAMES[S.fed]||S.fed)+': '+S.metric.toLowerCase()+' per round, all age groups',S.metric.toLowerCase())+table(['Age group',...R.map(r=>'R'+r),'Total'],groups.map(g=>tr(row(g.name,mine.filter(e=>e.g===g.name)))),tr(row('All age groups',mine)))+'<p class="note">* some games are still waiting for a result.</p>'
+},
+Countries(){
+  $('bar').innerHTML=grpSel()+sel('sort','Rank by',['Top 3 players','Top 5 players']);
+  const st=standings(S.grp),five=S.sort==='Top 5 players',k=(v,on)=>on?`<span class="key">${pts(v)}</span>`:pts(v);
+  $('view').innerHTML=`<h2>${isFinal?'Final':'Current'} standings – ${S.grp||'all age groups'}</h2>`+countryChart(st,x=>five?x.top5:x.top3,(five?'Top 5':'Top 3')+' points by country')+raceChart()+table(['Rank','<span class="l">Country</span>','Top 3 points','Top 5 points','1st','2nd','3rd','Players','Wins','Draws','Losses'],st.map(x=>tr([x.rank,`<div style="text-align:left">${country(x.f)}</div>`,k(x.top3,!five),k(x.top5,five),...x.medal.map(m=>m||'–'),x.players,x.t.W,x.t.D,x.t.L],x.f===S.fed?'me':'')))
+  +`<p class="note">Top 3 (or top 5) points adds each country's best three (or five) players in each age group, so extra players beyond that do not add points. Ties are broken by 1st, 2nd and 3rd places. ${isFinal?'':'1st, 2nd and 3rd show who holds those places in the latest official ranking.'} This is not an official country ranking.</p>`
+  +(S.grp?'':`<h2>${five?'Top 5':'Top 3'} points per age group</h2>`+table(['Age group',...st.map(x=>flag(x.f)+x.f)],groups.map(g=>tr([g.name,...st.map(x=>x.by[g.name]===null?'–':pts(x.by[g.name]))])),tr(['All age groups',...st.map(x=>pts(five?x.top5:x.top3))]))+'<p class="note">– means no players in that age group.</p>')
+},
+Players(){
+  $('bar').innerHTML=fedSel()+grpSel();const R=[...Array(maxR)].map((_,i)=>i+1),sym={W:'1',D:'½',L:'0',F:'+',X:'−',N:'–',P:'…'};
+  const list=groups.filter(g=>!S.grp||g.name===S.grp).flatMap(g=>{const names=[...new Set([...g.ranking.filter(p=>p.f===S.fed).map(p=>p.n),...E.filter(e=>e.g===g.name&&e.f===S.fed).map(e=>e.n)])];
+    return names.map(n=>{const l=E.filter(e=>e.g===g.name&&e.f===S.fed&&e.n===n),t=tally(l),rk=g.ranking.findIndex(p=>p.n===n&&p.f===S.fed);return tr([esc(n),g.name,...R.map(r=>{const e=l.find(x=>x.r===r);return e?(e.k==='B'?'bye':sym[e.k]):'–'}),t.W,`<span class="key">${pts(t.pts)}</span>`,rk<0?'–':`${g.ranking[rk].rk||rk+1} of ${g.ranking.length}`])})});
+  $('view').innerHTML=table(['Player','Age group',...R.map(r=>'R'+r),'Wins','Points','Position'],list)+'<p class="note">1 won, ½ draw, 0 lost, + forfeit win, − forfeit loss, … waiting. Position is from the latest official ranking.</p>'
+}};
+if(DATA.web){delete V.Players;const t0=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-t0>600000)location.reload()})}
+function draw(){
+  $('title').innerHTML=country(S.fed)+' at African Schools 2026';
+  $('sub').textContent=`Results gathered ${DATA.made} (SA time) from chess-results.com`;
+  $('nav').innerHTML=Object.keys(V).map(t=>`<button data-t="${t}" aria-pressed="${t===S.tab}">${t}</button>`).join('');
+  const stale=groups.filter(g=>g.stale).map(g=>g.name),w=[];
+  if(stale.length)w.push('Could not update: '+stale.join(', ')+'. Showing earlier results.');
+  if(bad.length)w.push('These points differ from the official ranking: '+bad.slice(0,5).map(esc).join('; ')+(bad.length>5?` and ${bad.length-5} more`:''));
+  $('warn').innerHTML=w.map(x=>`<div class="warn">${x}</div>`).join('');V[S.tab]()}
+$('nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.tab=b.dataset.t;draw()}};
+$('bar').onchange=e=>{if(e.target.dataset.k){S[e.target.dataset.k]=e.target.value;draw()}};
+draw();
+</script></body></html>
