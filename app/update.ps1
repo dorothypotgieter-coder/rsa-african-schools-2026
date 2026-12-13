@@ -12,7 +12,8 @@ $utf8 = New-Object Text.UTF8Encoding($false)
 $groups = @(
   @('U7 Open',1558270),@('U7 Girls',1558269),@('U9 Open',1558272),@('U9 Girls',1558271),
   @('U11 Open',1558275),@('U11 Girls',1558273),@('U13 Open',1558277),@('U13 Girls',1558298),
-  @('U15 Open',1558281),@('U15 Girls',1558280),@('U17 Open',1558283),@('U17 Girls',1558282))
+  @('U15 Open',1558281),@('U15 Girls',1558280),@('U17 Open',1558283),@('U17 Girls',1558282),
+  @('Blitz Open',1565731),@('Blitz Girls',1565717))
 
 function Get-Page($id, $query) {
   $url = "https://s3.chess-results.com/tnr$id.aspx?lan=1&$query&flag=30&zeilen=99999"
@@ -50,12 +51,13 @@ function Read-Group($name, $id, $prev) {
     $h = @($rows[0] | ForEach-Object { $_ })
     $w = [array]::IndexOf($h,'White'); $b = [array]::IndexOf($h,'Black'); $res = [array]::IndexOf($h,'Result')
     $f1 = [array]::IndexOf($h,'FED'); $f2 = [array]::LastIndexOf($h,'FED')
-    if ($w -lt 0 -or $b -lt 0 -or $res -lt 0 -or $f1 -lt 0 -or $f2 -le $res) { throw "round $r has an unexpected layout" }
+    $n1 = [array]::IndexOf($h,'No.'); $n2 = [array]::LastIndexOf($h,'No.'); $byNo = $f1 -lt 0  # blitz pages give player numbers, not countries
+    if ($w -lt 0 -or $b -lt 0 -or $res -lt 0 -or (-not $byNo -and $f2 -le $res) -or ($byNo -and ($n1 -lt 0 -or $n2 -le $res))) { throw "round $r has an unexpected layout" }
     $paired = $false; for ($i = 1; $i -lt $rows.Count; $i++) { if ($rows[$i].Count -gt $b -and $rows[$i][$b] -notmatch '^(bye|not paired)$') { $paired = $true } }
     if (-not $paired) { break }  # round not drawn yet, only placeholders
     for ($i = 1; $i -lt $rows.Count; $i++) { $c = $rows[$i];
       if ($c.Count -ne $h.Count) { throw "round $r has an unexpected row: $($c -join '|')" }
-      [void]$games.Add([ordered]@{ r=$r; wn=$c[$w]; wf=$c[$f1]; res=$c[$res]; bn=$c[$b]; bf=$c[$f2] })
+      [void]$games.Add([ordered]@{ r=$r; wn=$c[$w]; wf=$(if ($byNo) { '#' + $c[$n1] } else { $c[$f1] }); res=$c[$res]; bn=$c[$b]; bf=$(if (-not $byNo) { $c[$f2] } elseif ($c[$n2]) { '#' + $c[$n2] } else { '' }) })
     }
     $last = $r
   }
@@ -68,11 +70,15 @@ function Read-Group($name, $id, $prev) {
   $rows = Get-Rows $html
   if ($m.Success -and $rows.Count -gt 1) {
     $h = @($rows[0] | ForEach-Object { $_ })
-    $n = [array]::IndexOf($h,'Name'); $f = [array]::IndexOf($h,'FED'); $p = [array]::IndexOf($h,'Pts.')
+    $n = [array]::IndexOf($h,'Name'); $f = [array]::IndexOf($h,'FED'); $p = [array]::IndexOf($h,'Pts.'); $s = [array]::IndexOf($h,'SNo')
     if ($n -ge 0 -and $f -ge 0 -and $p -ge 0) {
       $rr = [int]$m.Groups[1].Value
       for ($i = 1; $i -lt $rows.Count; $i++) { $c = $rows[$i]; if ($c.Count -eq $h.Count) { [void]$ranking.Add([ordered]@{ rk=$c[0]; n=$c[$n]; f=$c[$f]; p=$c[$p] }) } }
     }
+  }
+  if ($games | Where-Object { $_.wf -like '#*' }) {
+    $fedOf = @{}; foreach ($c in ($rows | Select-Object -Skip 1)) { $fedOf['#' + $c[$s]] = $c[$f] }
+    foreach ($m in $games) { foreach ($k in 'wf','bf') { if ($m[$k]) { if (-not $fedOf[$m[$k]]) { throw "no country for player $($m[$k])" }; $m[$k] = $fedOf[$m[$k]] } } }
   }
   [ordered]@{ name=$name; id=$id; total=$total; updated=$upd; fetched=(Get-Date -Format 'yyyy-MM-dd HH:mm'); stale=$false; rankRound=$rr; games=$games; ranking=$ranking }
 }
@@ -93,7 +99,7 @@ foreach ($g in $groups) {
   }
 }
 if ($Web) {
-  if ($ok -lt $groups.Count) { Write-Host 'Not every age group could be read, so the published page stays as it is.'; exit 1 }
+  if ($ok -lt $groups.Count) { Write-Host 'Not every group could be read, so the published page stays as it is.'; exit 1 }
   foreach ($x in $result) {
     $ids = @{}
     $alias = { param($n, $f) $k = "$n|$f"; if (-not $ids.ContainsKey($k)) { $ids[$k] = "Player $($ids.Count + 1)" }; $ids[$k] }
@@ -109,6 +115,6 @@ if ($ok -gt 0 -and -not $Web) { [IO.File]::WriteAllText($cache, $json, $utf8) }
 if (Test-Path $template) {
   $page = [IO.File]::ReadAllText($template, $utf8).Replace('/*DATA*/null', $json)
   [IO.File]::WriteAllText($outFile, $page, $utf8)
-  Write-Host "`n$ok of $($groups.Count) age groups updated."
+  Write-Host "`n$ok of $($groups.Count) groups updated."
   if (-not $NoOpen) { Start-Process $outFile }
 }

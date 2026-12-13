@@ -8,6 +8,7 @@
 header{background:#00573d;color:#fff;border-bottom:5px solid var(--gold);padding:18px 16px}
 header>div,main{max-width:1060px;margin:auto}h1{margin:0;font-size:1.5rem}header p{margin:4px 0 0;opacity:.9;font-size:.9rem}
 main{padding:16px}.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+#ev{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px;background:var(--card);margin-bottom:12px}#ev button{border:0}#ev button[aria-pressed=true]{background:var(--gold);color:#17231d}
 nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 button,select{font:inherit;min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:#00573d;border-color:#00573d;color:#fff;font-weight:600}
@@ -21,7 +22,7 @@ th{font-size:.82rem;color:var(--mute);font-weight:600}th:first-child,td:first-ch
 tfoot td{font-weight:700;border-top:2px solid var(--green);border-bottom:0}tr.me td{background:var(--soft);font-weight:600}
 .key{color:var(--green);font-weight:700}.note{font-size:.87rem;color:var(--mute);margin:10px 2px}.warn{background:var(--warn);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:.9rem}
 h2{font-size:1.1rem;margin:20px 0 8px}h2:first-child{margin-top:0}
-@media print{nav,.bar{display:none}header{color:#000;background:none}}
+@media print{nav,#ev,.bar{display:none}header{color:#000;background:none}}
 :root{--s-rsa:#00b894;--s-ken:#257de0;--s-nam:#f47230;--win:#257de0;--drw:#a8b1ac;--los:#ec4647;--bar:#b5c0ba}
 @media(prefers-color-scheme:dark){:root{--s-rsa:#00a888;--s-ken:#338ced;--s-nam:#e76624;--win:#338ced;--drw:#6f7b74;--los:#eb6263;--bar:#56635c}}
 .fl{width:27px;height:18px;vertical-align:-4px;margin-right:7px;border-radius:2px;box-shadow:0 0 0 1px #0002}h1 .fl{width:42px;height:28px;vertical-align:-5px;margin-right:11px}
@@ -49,16 +50,17 @@ h2{font-size:1.1rem;margin:20px 0 8px}h2:first-child{margin-top:0}
 <symbol id="fl-SEN" viewBox="0 0 30 20"><path fill="#00853f" d="M0 0h10v20H0z"/><path fill="#fdef42" d="M10 0h10v20H10z"/><path fill="#e31b23" d="M20 0h10v20H20z"/><path fill="#00853f" d="M15 6.200l.9 2.700h2.900l-2.300 1.700.9 2.700-2.400-1.700-2.400 1.700.9-2.700-2.300-1.700h2.900z"/></symbol>
 </defs></svg><div id="tip" hidden></div>
 <header><div><h1 id="title"></h1><p id="sub"></p></div></header>
-<main><div id="warn"></div><nav id="nav"></nav><div class="bar" id="bar"></div><div id="view"></div></main>
+<main><div id="warn"></div><div id="ev" role="group" aria-label="Tournament"></div><nav id="nav"></nav><div class="bar" id="bar"></div><div id="view"></div></main>
 <script>
 const DATA=/*DATA*/null;
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=s=>{s=String(s).trim().replace(',','.');const h=s.includes('½');return (parseFloat(s.replace('½',''))||0)+(h?.5:0)};
 const pts=n=>n%1?(Math.floor(n)||'')+'½':''+n;
-const groups=DATA.groups.map(g=>({...g,games:g.games||[],ranking:g.ranking||[]}));
+const ALLG=DATA.groups.map(g=>({...g,games:g.games||[],ranking:g.ranking||[],ev:/^Blitz/.test(g.name)?'Blitz':'Classical'}));
+let groups=ALLG;
 const NAMES={RSA:'South Africa',NAM:'Namibia',KEN:'Kenya',BOT:'Botswana',UGA:'Uganda',ZAM:'Zambia',ZIM:'Zimbabwe',ANG:'Angola',MOZ:'Mozambique',SEN:'Senegal'};
 // One entry per player per round. k: W D L (played), F (forfeit win), X (forfeit loss), B (bye), N (not paired), P (not finished)
-const E=[];
+let E=[];
 for(const g of groups)for(const m of g.games){
   const solo=/^(bye|not paired)$/i.test(m.bn),base={g:g.name,r:m.r};
   if(solo){E.push({...base,n:m.wn,f:m.wf,o:m.bn,of:'',k:/bye/i.test(m.bn)?(m.res?'B':'P'):'N',p:num(m.res)});continue}
@@ -70,22 +72,28 @@ for(const g of groups)for(const m of g.games){
   E.push({...base,n:m.wn,f:m.wf,o:m.bn,of:m.bf,c:'White',k:a[0],p:a[1]},{...base,n:m.bn,f:m.bf,o:m.wn,of:m.wf,c:'Black',k:b[0],p:b[1]});
 }
 const tally=l=>{const t={W:0,D:0,L:0,F:0,X:0,B:0,N:0,P:0,pts:0,own:0};for(const e of l){t[e.k]++;t.pts+=e.p;if(e.f===e.of)t.own++}t.played=t.W+t.D+t.L;t.extra=t.F+t.B;t.pct=t.played?Math.round(t.W/t.played*100)+'%':'–';return t};
-const maxR=Math.max(1,...E.map(e=>e.r)),total=Math.max(...groups.map(g=>g.total));
+const ALLE=E;let maxR,total,isFinal,feds,started,AG,ALL;
 const key=e=>e.n+'|'+e.f;
 // Compare with the official ranking lists
 let checked=0,bad=[];
 for(const g of groups)for(const p of g.ranking){checked++;const mine=E.filter(e=>e.g===g.name&&e.r<=g.rankRound&&e.n===p.n&&e.f===p.f).reduce((s,e)=>s+e.p,0);if(mine!==num(p.p))bad.push(`${p.n} (${g.name}): site ${p.p}, app ${pts(mine)}`)}
 window.CHECK={checked,bad};
 const done=(g,r)=>{const l=E.filter(e=>e.g===g&&e.r===r);return l.length>0&&!l.some(e=>e.k==='P')};
-const isFinal=groups.every(g=>{for(let r=1;r<=g.total;r++)if(!done(g.name,r))return false;return true});
-const feds=[...new Set([...E.map(e=>e.f),...groups.flatMap(g=>g.ranking.map(p=>p.f))])].filter(Boolean).sort();
-const started=[...Array(maxR)].map((_,i)=>i+1).filter(r=>E.some(e=>e.r===r&&'WDLFX'.includes(e.k)));
-const S={tab:'Round',fed:'RSA',round:started.at(-1)||1,grp:'',metric:'Wins',sort:'Top 3 players'};
+const calcFinal=()=>groups.every(g=>{for(let r=1;r<=g.total;r++)if(!done(g.name,r))return false;return true});
+const calcFeds=()=>[...new Set([...E.map(e=>e.f),...groups.flatMap(g=>g.ranking.map(p=>p.f))])].filter(Boolean).sort();
+const calcStarted=()=>[...Array(maxR)].map((_,i)=>i+1).filter(r=>E.some(e=>e.r===r&&'WDLFX'.includes(e.k)));
+function load(ev){
+  S.ev=ev;S.grp='';groups=ALLG.filter(g=>g.ev===ev);const names=new Set(groups.map(g=>g.name));E=ALLE.filter(e=>names.has(e.g));
+  maxR=Math.max(1,...E.map(e=>e.r));total=Math.max(...groups.map(g=>g.total));isFinal=calcFinal();feds=calcFeds();started=calcStarted();
+  AG=ev==='Blitz'?'Section':'Age group';ALL=ev==='Blitz'?'Open and Girls':'All age groups';
+  S.round=started.at(-1)||1;if(!feds.includes(S.fed))S.fed='RSA'}
+const low=s=>s[0].toLowerCase()+s.slice(1),allLow=()=>S.ev==='Blitz'?ALL:low(ALL);
+const S={tab:'Round',fed:'RSA',ev:"",round:1,grp:'',metric:'Wins',sort:'Top 3 players'};
 const table=(head,rows,foot)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody>${foot?`<tfoot>${foot}</tfoot>`:''}</table></div>`;
 const tr=(c,cls='')=>`<tr class="${cls}">${c.map(x=>`<td>${x}</td>`).join('')}</tr>`;
 const sel=(k,label,opts)=>`<label>${label}<select data-k="${k}">${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}" ${String(S[k])===String(v)?'selected':''}>${esc(t)}</option>`}).join('')}</select></label>`;
 const fedSel=()=>sel('fed','Country',feds.map(f=>[f,(NAMES[f]||f)+' ('+f+')']));
-const grpSel=()=>sel('grp','Age group',[['','All age groups'],...groups.map(g=>g.name)]);
+const grpSel=()=>sel('grp',AG,[['',ALL],...groups.map(g=>g.name)]);
 const tiles=a=>`<div class="tiles">${a.map(([n,l])=>`<div class="tile"><b>${n}</b><span>${l}</span></div>`).join('')}</div>`;
 const flag=f=>document.getElementById('fl-'+f)?`<svg class="fl" viewBox="0 0 30 20" aria-hidden="true"><use href="#fl-${f}"/></svg>`:'';
 const country=f=>flag(f)+esc(NAMES[f]||f);
@@ -130,13 +138,13 @@ Round(){
   const list=E.filter(e=>e.r===+S.round&&e.f===S.fed);
   const word={W:'Won',D:'Draw',L:'Lost',F:'Won by forfeit',X:'Lost by forfeit',B:'Bye',N:'Not paired',P:'Waiting'};
   $('view').innerHTML=tiles([[all.W,'Wins'],[all.D,'Draws'],[all.L,'Losses'],[pts(all.pts),'Points'],[all.P,'Waiting for result']])
-   +wdlChart(rows,'Round '+S.round+' results by age group')
-   +table(['Age group','Played','Wins','Draws','Losses','Bye / forfeit win','Points','Win %','Waiting'],rows.map(([n,t])=>tr(cells(n,t))),tr(cells('All age groups',all)))
+   +wdlChart(rows,'Round '+S.round+' results by '+low(AG))
+   +table([AG,'Played','Wins','Draws','Losses','Bye / forfeit win','Points','Win %','Waiting'],rows.map(([n,t])=>tr(cells(n,t))),tr(cells(ALL,all)))
    +`<p class="note">Byes and forfeit wins add points but are not counted as wins.${all.own?` ${all.own/2} game(s) this round are ${S.fed} vs ${S.fed}, so each finished one adds a point for ${S.fed} whoever wins.`:''}</p>`
-   +(DATA.web?'':'<h2>Games this round</h2>'+table(['Age group','<span class="l">Player</span>','Colour','Result','<span class="l">Opponent</span>','Country'],list.map(e=>tr([e.g,esc(e.n),e.c||'–',word[e.k],e.of?esc(e.o):'–',e.of?flag(e.of)+esc(e.of):'–']))));
+   +(DATA.web?'':'<h2>Games this round</h2>'+table([AG,'<span class="l">Player</span>','Colour','Result','<span class="l">Opponent</span>','Country'],list.map(e=>tr([e.g,esc(e.n),e.c||'–',word[e.k],e.of?esc(e.o):'–',e.of?flag(e.of)+esc(e.of):'–']))));
   $('copy').onclick=async()=>{
     const p=isFinal?'Final':'Current',st=standings(''),me=st.find(x=>x.f===S.fed);
-    const txt=[`♟ *${NAMES[S.fed]||S.fed} – African Schools 2026*`,`*Round ${S.round}*`,'',...rows.filter(([,t])=>t.played||t.P||t.extra).map(([n,t])=>`${n}: ${t.W}W ${t.D}D ${t.L}L${t.P?` (${t.P} waiting)`:''}`),'',`*All: ${all.W} wins, ${all.D} draws, ${all.L} losses, ${pts(all.pts)} points*`,me?`${p} country position: ${me.rank} of ${st.length} (${S.sort==='Top 5 players'?'top 5 per age group':'top 3 per age group'})`:''].join('\n');
+    const txt=[`♟ *${NAMES[S.fed]||S.fed} – African Schools 2026${S.ev==='Blitz'?' Blitz':''}*`,`*Round ${S.round}*`,'',...rows.filter(([,t])=>t.played||t.P||t.extra).map(([n,t])=>`${n}: ${t.W}W ${t.D}D ${t.L}L${t.P?` (${t.P} waiting)`:''}`),'',`*All: ${all.W} wins, ${all.D} draws, ${all.L} losses, ${pts(all.pts)} points*`,me?`${p} country position: ${me.rank} of ${st.length} (${S.sort==='Top 5 players'?'top 5 per '+low(AG):'top 3 per '+low(AG)})`:''].join('\n');
     const ta=document.createElement('textarea');ta.value=txt;document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();$('copy').textContent=ok?'Copied':'Could not copy'}
 },
 Progress(){
@@ -145,31 +153,33 @@ Progress(){
   const row=(n,l)=>[n,...R.map(r=>val(l.filter(e=>e.r===r))),`<span class="key">${val(l).replace?.('*','')??val(l)}</span>`];
   const mine=E.filter(e=>e.f===S.fed);
   const cv=R.map(r=>{const l=mine.filter(e=>e.r===r);if(!l.some(e=>e.k!=='P'&&e.k!=='N'))return null;const t=tally(l);return S.metric==='Wins'?t.W:t.pts});
-  $('view').innerHTML=colChart(cv,(NAMES[S.fed]||S.fed)+': '+S.metric.toLowerCase()+' per round, all age groups',S.metric.toLowerCase())+table(['Age group',...R.map(r=>'R'+r),'Total'],groups.map(g=>tr(row(g.name,mine.filter(e=>e.g===g.name)))),tr(row('All age groups',mine)))+'<p class="note">* some games are still waiting for a result.</p>'
+  $('view').innerHTML=colChart(cv,(NAMES[S.fed]||S.fed)+': '+S.metric.toLowerCase()+' per round, '+allLow(),S.metric.toLowerCase())+table([AG,...R.map(r=>'R'+r),'Total'],groups.map(g=>tr(row(g.name,mine.filter(e=>e.g===g.name)))),tr(row(ALL,mine)))+'<p class="note">* some games are still waiting for a result.</p>'
 },
 Countries(){
   $('bar').innerHTML=grpSel()+sel('sort','Rank by',['Top 3 players','Top 5 players']);
   const st=standings(S.grp),five=S.sort==='Top 5 players',k=(v,on)=>on?`<span class="key">${pts(v)}</span>`:pts(v);
-  $('view').innerHTML=`<h2>${isFinal?'Final':'Current'} standings – ${S.grp||'all age groups'}</h2>`+countryChart(st,x=>five?x.top5:x.top3,(five?'Top 5':'Top 3')+' points by country')+raceChart()+table(['Rank','<span class="l">Country</span>','Top 3 points','Top 5 points','1st','2nd','3rd','Players','Wins','Draws','Losses'],st.map(x=>tr([x.rank,`<div style="text-align:left">${country(x.f)}</div>`,k(x.top3,!five),k(x.top5,five),...x.medal.map(m=>m||'–'),x.players,x.t.W,x.t.D,x.t.L],x.f===S.fed?'me':'')))
-  +`<p class="note">Top 3 (or top 5) points adds each country's best three (or five) players in each age group, so extra players beyond that do not add points. Ties are broken by 1st, 2nd and 3rd places. ${isFinal?'':'1st, 2nd and 3rd show who holds those places in the latest official ranking.'} This is not an official country ranking.</p>`
-  +(S.grp?'':`<h2>${five?'Top 5':'Top 3'} points per age group</h2>`+table(['Age group',...st.map(x=>flag(x.f)+x.f)],groups.map(g=>tr([g.name,...st.map(x=>x.by[g.name]===null?'–':pts(x.by[g.name]))])),tr(['All age groups',...st.map(x=>pts(five?x.top5:x.top3))]))+'<p class="note">– means no players in that age group.</p>')
+  $('view').innerHTML=`<h2>${isFinal?'Final':'Current'} standings – ${S.grp||allLow()}</h2>`+countryChart(st,x=>five?x.top5:x.top3,(five?'Top 5':'Top 3')+' points by country')+raceChart()+table(['Rank','<span class="l">Country</span>','Top 3 points','Top 5 points','1st','2nd','3rd','Players','Wins','Draws','Losses'],st.map(x=>tr([x.rank,`<div style="text-align:left">${country(x.f)}</div>`,k(x.top3,!five),k(x.top5,five),...x.medal.map(m=>m||'–'),x.players,x.t.W,x.t.D,x.t.L],x.f===S.fed?'me':'')))
+  +`<p class="note">Top 3 (or top 5) points adds each country's best three (or five) players in each ${low(AG)}, so extra players beyond that do not add points. Ties are broken by 1st, 2nd and 3rd places. ${isFinal?'':'1st, 2nd and 3rd show who holds those places in the latest official ranking.'} This is not an official country ranking.</p>`
+  +(S.grp?'':`<h2>${five?'Top 5':'Top 3'} points per ${low(AG)}</h2>`+table([AG,...st.map(x=>flag(x.f)+x.f)],groups.map(g=>tr([g.name,...st.map(x=>x.by[g.name]===null?'–':pts(x.by[g.name]))])),tr([ALL,...st.map(x=>pts(five?x.top5:x.top3))]))+`<p class="note">– means no players in that ${low(AG)}.</p>`)
 },
 Players(){
   $('bar').innerHTML=fedSel()+grpSel();const R=[...Array(maxR)].map((_,i)=>i+1),sym={W:'1',D:'½',L:'0',F:'+',X:'−',N:'–',P:'…'};
   const list=groups.filter(g=>!S.grp||g.name===S.grp).flatMap(g=>{const names=[...new Set([...g.ranking.filter(p=>p.f===S.fed).map(p=>p.n),...E.filter(e=>e.g===g.name&&e.f===S.fed).map(e=>e.n)])];
     return names.map(n=>{const l=E.filter(e=>e.g===g.name&&e.f===S.fed&&e.n===n),t=tally(l),rk=g.ranking.findIndex(p=>p.n===n&&p.f===S.fed);return tr([esc(n),g.name,...R.map(r=>{const e=l.find(x=>x.r===r);return e?(e.k==='B'?'bye':sym[e.k]):'–'}),t.W,`<span class="key">${pts(t.pts)}</span>`,rk<0?'–':`${g.ranking[rk].rk||rk+1} of ${g.ranking.length}`])})});
-  $('view').innerHTML=table(['Player','Age group',...R.map(r=>'R'+r),'Wins','Points','Position'],list)+'<p class="note">1 won, ½ draw, 0 lost, + forfeit win, − forfeit loss, … waiting. Position is from the latest official ranking.</p>'
+  $('view').innerHTML=table(['Player',AG,...R.map(r=>'R'+r),'Wins','Points','Position'],list)+'<p class="note">1 won, ½ draw, 0 lost, + forfeit win, − forfeit loss, … waiting. Position is from the latest official ranking.</p>'
 }};
 if(DATA.web){delete V.Players;const t0=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-t0>600000)location.reload()})}
 function draw(){
-  $('title').innerHTML=country(S.fed)+' at African Schools 2026';
+  $('title').innerHTML=country(S.fed)+' at African Schools 2026'+(S.ev==='Blitz'?' – Blitz':'');
+  $('ev').innerHTML=['Classical','Blitz'].map(t=>`<button data-e="${t}" aria-pressed="${t===S.ev}">${t}</button>`).join('');
   $('sub').textContent=`Results gathered ${DATA.made} (SA time) from chess-results.com`;
   $('nav').innerHTML=Object.keys(V).map(t=>`<button data-t="${t}" aria-pressed="${t===S.tab}">${t}</button>`).join('');
   const stale=groups.filter(g=>g.stale).map(g=>g.name),w=[];
   if(stale.length)w.push('Could not update: '+stale.join(', ')+'. Showing earlier results.');
   if(bad.length)w.push('These points differ from the official ranking: '+bad.slice(0,5).map(esc).join('; ')+(bad.length>5?` and ${bad.length-5} more`:''));
   $('warn').innerHTML=w.map(x=>`<div class="warn">${x}</div>`).join('');V[S.tab]()}
+$('ev').onclick=e=>{const b=e.target.closest('[data-e]');if(b&&b.dataset.e!==S.ev){load(b.dataset.e);draw()}};
 $('nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.tab=b.dataset.t;draw()}};
 $('bar').onchange=e=>{if(e.target.dataset.k){S[e.target.dataset.k]=e.target.value;draw()}};
-draw();
+load('Classical');draw();
 </script></body></html>
